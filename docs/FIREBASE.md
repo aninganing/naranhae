@@ -60,6 +60,7 @@ npx firebase deploy --only firestore:rules --project <내 프로젝트 id>
 ## 4. 확인
 
 - `.env`를 바꾸면 `npx expo start -c`로 다시 켠다.
+- 실제 아이폰은 Expo Go와 컴퓨터가 같은 Expo 계정으로 로그인돼 있어야 앱이 열린다. 컴퓨터에서 `npx expo login`을 하고, 두 폰의 Expo Go에도 같은 계정으로 로그인한다. Expo Go의 SDK 버전도 프로젝트와 같아야 한다.
 - 폰 두 대로 연결한 뒤, 한 명만 결산을 완료하고 상대 폰에 답이 안 보이는지 확인한다.
 - 콘솔의 Firestore 화면에서 완료하지 않은 해의 답이 올라와 있지 않은지 확인한다.
 
