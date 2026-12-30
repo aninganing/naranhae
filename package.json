@@ -48,7 +48,9 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "test:rules": "firebase emulators:exec --only firestore --project demo-naranhae \"jest --config jest.rules.config.js\"",
     "build:web": "expo export -p web",
-    "verify": "npm run check && npm run build:web && npm run test:rules"
+    "preverify": "node .claude/hooks/pre-pr.mjs start",
+    "verify": "npm run check && npm run build:web && npm run test:rules",
+    "postverify": "node .claude/hooks/pre-pr.mjs pass"
   },
   "private": true
 }
