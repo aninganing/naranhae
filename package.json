@@ -52,5 +52,6 @@
     "verify": "npm run check && npm run build:web && npm run test:rules",
     "postverify": "node .claude/hooks/pre-pr.mjs pass"
   },
-  "private": true
+  "private": true,
+  "packageManager": "npm@10.9.2"
 }
