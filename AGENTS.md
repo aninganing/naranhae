@@ -93,7 +93,8 @@ Never include secrets or personal data. Show the user the message and get their 
 - `docs/SPEC.md`: 기능과 규칙. 동작이 헷갈리면 여기가 기준이다.
 - `docs/DATA.md`: 데이터 구조, 공개 조건, Firestore 규칙. `src/domain`이나 `src/sync`를 고치기 전에 읽는다.
 - `docs/DESIGN.md`: 색, 글자, 화면별 배치. UI를 만들기 전에 읽는다.
-- `docs/FIREBASE.md`: 에뮬레이터, 콘솔, 규칙 배포. Firebase를 설정하거나 배포하기 전에 읽는다.
+- `docs/WEB.md`: 아이폰 홈 화면 웹 앱. 다른 문서와 다르면 이 문서가 기준이다. UI, 로그인, 배포를 다루기 전에 읽는다.
+- `docs/FIREBASE.md`: 에뮬레이터, 콘솔, 배포. Firebase를 설정하거나 배포하기 전에 읽는다.
 
 문서와 다르게 해야 할 것 같으면 코드를 먼저 바꾸지 말고 이유를 말하고 물어본다.
 
@@ -101,9 +102,10 @@ Never include secrets or personal data. Show the user the message and get their 
 
 - Expo SDK 58, React Native, TypeScript strict
 - Expo Router(`src/app`), Zustand(상태), AsyncStorage(폰 저장)
-- Firebase JS SDK: 익명 로그인, Firestore
+- Firebase JS SDK: 익명 로그인, Google 계정 연결, Firestore
+- 배포: Expo 웹 빌드(`npx expo export -p web`)를 Firebase Hosting에 올린다. 아이폰 홈 화면 앱이 1순위이고, iOS 네이티브 빌드는 깨지지 않게만 유지한다
 - react-native-svg(원, 고리 차트), zod(밖에서 들어온 데이터 검증), expo-clipboard(초대 코드 복사)
-- 테스트: jest-expo, React Native Testing Library, `@firebase/rules-unit-testing`, firebase-tools(에뮬레이터, 규칙 배포. 개발 의존성)
+- 테스트: jest-expo, React Native Testing Library, `@firebase/rules-unit-testing`, firebase-tools(에뮬레이터, 규칙과 웹 배포. 개발 의존성)
 
 패키지는 `npx expo install`로 넣는다. 목록에 없는 라이브러리는 넣기 전에 물어본다.
 
@@ -135,9 +137,9 @@ src/
 - 상대의 답은 둘 다 완료한 해만 읽을 수 있다. 화면에서 가리는 것으로 끝내지 말고 Firestore 규칙으로 막는다.
 - 각자 자기 문서만 쓴다. 상대 문서를 고치는 코드를 만들지 않는다.
 - `.env`와 키를 커밋하지 않는다.
-- 실제 Firebase 프로젝트에 규칙을 올리거나 데이터를 지우기 전에 사용자에게 물어본다.
+- 실제 Firebase 프로젝트에 규칙이나 웹 앱을 올리거나 데이터를 지우기 전에 사용자에게 물어본다.
 
 ## 끝내기 전에
 
-`npm run check`(타입 검사, 린트, 테스트. 규칙 테스트는 뺀다)를 통과해야 완료다. UI를 바꿨으면 실제 화면으로 확인하고, 확인하지 못했으면 그렇다고 말한다.
+`npm run check`(타입 검사, 린트, 테스트. 규칙 테스트는 뺀다)를 통과해야 완료다. UI를 바꿨으면 실제 화면으로 확인하고(최종 기준은 아이폰 홈 화면 앱), 확인하지 못했으면 그렇다고 말한다.
 `firestore.rules`를 고쳤으면 `npm run test:rules`도 통과해야 한다.
