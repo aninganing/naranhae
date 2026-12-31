@@ -1,32 +1,70 @@
 import { StyleSheet, View } from 'react-native';
 
-import { partnerLeft, sinceYear } from '@/domain';
+import { openedCount, partnerLeft, type Side } from '@/domain';
+import { colors, personColors, radius } from '@/theme';
 import { T } from '@/ui/T';
+import { TwoCircles } from '@/ui/TwoCircles';
 
+import { InviteCode } from './InviteCode';
 import { useRoom } from './roomStore';
+import { SinceYear } from './SinceYear';
 
-/** 두 사람 이름과 연결 상태. 연결 전에는 초대 코드를 보여 준다. */
+/** 두 사람 이름, 처음 만난 해, 함께 연 햇수. 연결 전에는 초대 코드를 보여 준다. */
 export function RoomInfo() {
   const session = useRoom((state) => state.session);
   if (!session) return null;
   const { code, me, partner } = session;
-  const year = sinceYear(session);
+  const left = partnerLeft(session);
   return (
     <View style={styles.info}>
-      {!partner && (
-        <>
-          <T color="soft">상대에게 이 코드를 알려 주세요</T>
-          <T variant="display" selectable accessibilityLabel={`초대 코드 ${[...code].join(' ')}`}>
-            {code}
-          </T>
-        </>
+      <TwoCircles left={person(me)} right={partner && !left ? person(partner) : undefined} />
+      {left && (
+        <T variant="name" style={styles.center}>
+          상대가 나갔어요
+        </T>
       )}
-      {partner && (
-        <T variant="name">{partnerLeft(session) ? '상대가 나갔어요' : `${me.name}, ${partner.name}`}</T>
+      {!partner && <InviteCode name={me.name} code={code} />}
+      {partner && !left && (
+        <View style={styles.counts}>
+          <Count label="함께 연 결산" value={openedCount(session, 'recaps')} />
+          <Count label="함께 연 목표" value={openedCount(session, 'plans')} />
+        </View>
       )}
-      {year && <T color="soft">{`${year}년에 처음 만났어요`}</T>}
+      <SinceYear room={session} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ info: { gap: 8, marginTop: 20 } });
+const person = ({ role, name }: Side) => ({
+  color: personColors[role].bg,
+  content: (
+    <T variant="name" style={[styles.center, { color: personColors[role].deep }]}>
+      {name}
+    </T>
+  ),
+});
+
+function Count({ label, value }: { label: string; value: number }) {
+  return (
+    <View accessible accessibilityLabel={`${label} ${value}년`} style={styles.count}>
+      <T variant="count">{`${value}년`}</T>
+      <T variant="label" color="soft">
+        {label}
+      </T>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  info: { gap: 24, marginTop: 20 },
+  center: { textAlign: 'center' },
+  counts: { flexDirection: 'row', gap: 12 },
+  count: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderRadius: radius.card,
+    backgroundColor: colors.tint,
+  },
+});
