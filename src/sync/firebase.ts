@@ -2,13 +2,19 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app';
 import { connectAuthEmulator, initializeAuth, signInAnonymously, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 
-import { persistence } from './persistence';
+import { authOptions } from './authOptions';
 
 const useEmulator = process.env.EXPO_PUBLIC_USE_EMULATOR === '1';
 
 function options(): FirebaseOptions {
   // demo-로 시작하는 프로젝트는 실제 서버에 연결되지 않는다.
-  if (useEmulator) return { projectId: 'demo-naranhae', apiKey: 'demo' };
+  if (useEmulator) {
+    return {
+      projectId: 'demo-naranhae',
+      apiKey: 'demo',
+      authDomain: 'demo-naranhae.firebaseapp.com',
+    };
+  }
   // EXPO_PUBLIC_ 값은 빌드할 때 글자로 바뀌므로 이름을 그대로 적어야 한다.
   const apiKey = process.env.EXPO_PUBLIC_FIREBASE_API_KEY;
   const authDomain = process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN;
@@ -26,7 +32,7 @@ let firebase: { auth: Auth; db: Firestore } | null = null;
 export function getFirebase() {
   if (firebase) return firebase;
   const app = initializeApp(options());
-  const auth = initializeAuth(app, { persistence });
+  const auth = initializeAuth(app, authOptions);
   const db = getFirestore(app);
   if (useEmulator) {
     const host = process.env.EXPO_PUBLIC_EMULATOR_HOST || 'localhost';

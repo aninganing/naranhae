@@ -14,7 +14,7 @@
 ## 설정
 
 - `app.json`의 `web.output`은 `single`.
-- `public/manifest.json`: `name`과 `short_name`은 나란해, `display`는 `standalone`, `start_url`은 `/`, 배경색과 테마색은 `#FFFFFF`, 아이콘 192와 512.
+- `public/manifest.json`: `name`과 `short_name`은 나란해, `display`는 `standalone`, `start_url`은 `/`, 배경색과 테마색은 `#FFFFFF`, 아이콘 192와 512. 아이콘은 `python3 scripts/draw-icons.py`로 그린다.
 - `public/index.html`에 manifest 링크, `apple-touch-icon`(180×180 PNG, 투명 배경 없음), `lang="ko"`, `viewport-fit=cover`를 넣는다.
 - 글꼴은 웹에서 Pretendard woff2를 쓴다. 드문 글자도 같은 글꼴로 보이도록 일부 글자만 담은 파일이 아니라 전체 파일을 쓴다(세 굵기 약 2.3MB).
 - 서비스 워커는 넣지 않는다. 예전 화면이 캐시에 남아 업데이트가 안 보이는 문제를 피하기 위해서다. 그래서 **앱을 열 때는 인터넷이 필요하다.** 열린 뒤 끊기면 계속 쓸 수 있고, 다시 연결되면 올린다.
@@ -43,11 +43,11 @@
 - 예전 기기에 남은 오래된 내용이 새 기록을 덮어쓰지 않게 한다. 방법은 `docs/DATA.md`의 '같은 사람이 두 기기에서 열 때'에 있다.
 - 내 방을 찾으려면 `rooms` 목록 조회가 필요하다. `members`에 내 uid가 있는 방만 조회할 수 있게 규칙을 고치고, 다른 조회는 막는 테스트를 넣는다.
 
-로그인 방식은 홈 화면 앱에서 막히기 쉽다. 화면을 만들기 전에 **실제 아이폰에서 로그인만 먼저 시험한다.**
+로그인은 **리디렉션 방식**(`linkWithRedirect`, `signInWithRedirect`)을 쓴다. 2026-12-31에 실제 아이폰 홈 화면 앱에서 Google 계정을 연결하고, 앱을 지웠다 다시 추가해 로그인했을 때 같은 uid로 돌아오는 것을 확인했다.
 
 - 앱 주소는 `web.app`이 아니라 `<프로젝트 id>.firebaseapp.com`을 쓰고, `authDomain`도 같은 주소로 둔다. 주소가 다르면 사파리에서 리디렉션 로그인이 되지 않는다.
 - Hosting에 올리면 `web.app` 주소도 함께 열린다. 그쪽으로 들어오면 `firebaseapp.com`으로 바로 보낸다. 주소가 다르면 저장 공간도 다르다.
-- 리디렉션 방식과 팝업 방식을 둘 다 시험하고, 되는 쪽을 쓴다. 둘 다 안 되면 멈추고 알린다.
+- 로그인하는 동안 앱이 Google 화면으로 넘어갔다가 새로 열린다. 돌아왔을 때 `getRedirectResult`로 결과와 오류를 받는다.
 
 ## 화면에서 주의할 것
 
@@ -63,12 +63,13 @@
 `firebase.json`의 hosting은 `public: "dist"`, 모든 경로를 `/index.html`로 보낸다. `index.html`은 캐시하지 않게 한다.
 
 ```bash
-npx expo export -p web
 npx firebase deploy --only hosting --project <내 프로젝트 id>
 ```
 
+- 이 명령이 올리기 전에 `scripts/check-release.mjs`로 설정을 확인하고 웹 앱을 새로 빌드한다. 따로 빌드하지 않아도 된다.
+- 파일 이름에 내용의 지문이 붙는 번들과 글꼴만 오래 저장하고, 나머지는 열 때마다 새로 확인한다.
 - `EXPO_PUBLIC_` 값은 빌드할 때 들어간다. `.env`를 바꾸면 다시 빌드해서 올린다.
-- `EXPO_PUBLIC_USE_EMULATOR`가 켜진 채로 올리지 않는다. 배포 스크립트에서 막는다.
+- `EXPO_PUBLIC_USE_EMULATOR`가 켜진 채로 올리지 않는다. `scripts/check-release.mjs`가 막는다.
 - 주소를 아는 사람은 누구나 첫 화면을 열 수 있다. 내용은 보안 규칙이 지킨다.
 
 ## 아이폰에서 확인할 것

@@ -12,6 +12,16 @@ describe('방', () => {
     expect(a.session.partner?.name).toBe('민준');
   });
 
+  it('코드를 받자마자 들어와도 만든 사람의 해를 빠짐없이 받는다', async () => {
+    const a = await signIn();
+    const b = await signIn();
+    // 만든 사람의 폰이 아직 동기화를 시작하지 않은 때다.
+    const { code } = await createRoom(a.db, { uid: a.uid, name: '지우', sinceYear: 2023, now: NOW });
+    const { me } = await joinRoom(b.db, { uid: b.uid, name: '민준', code, now: NOW });
+    expect(Object.keys(me.recaps)).toEqual([String(Y)]);
+    expect(Object.keys(me.plans)).toEqual([String(PLAN)]);
+  });
+
   it('없는 코드, 다 찬 방, 만든 사람이 나간 방을 구분해 알려 준다', async () => {
     const { a } = await couple();
     const c = await signIn();

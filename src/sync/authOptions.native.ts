@@ -7,4 +7,4 @@ const { getReactNativePersistence } = auth as unknown as {
 };
 
 /** 네이티브: 로그인을 AsyncStorage에 남긴다. */
-export const persistence = getReactNativePersistence(AsyncStorage);
+export const authOptions = { persistence: getReactNativePersistence(AsyncStorage) };

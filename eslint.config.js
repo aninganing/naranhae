@@ -29,6 +29,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Metro는 글꼴 같은 파일을 require로 묶는다.
+    files: ['src/theme/fontFiles*.ts'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['src/domain/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
