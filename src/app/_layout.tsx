@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { currentStep } from '@/features/install/currentStep';
 import { InstallGuide } from '@/features/install/InstallGuide';
 import { useRoomSync } from '@/features/room/useRoomSync';
-import { fontFiles } from '@/theme';
+import { colors, fontFiles } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +29,9 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+      />
     </>
   );
 }
