@@ -60,14 +60,14 @@
 
 ## 올리기
 
-`firebase.json`의 hosting은 `public: "dist"`, 모든 경로를 `/index.html`로 보낸다. `index.html`은 캐시하지 않게 한다.
+`firebase.json`의 hosting은 `public: "dist"`, 파일(`/_expo`, `/assets`)을 뺀 모든 경로를 `/index.html`로 보낸다. `index.html`은 캐시하지 않게 한다.
 
 ```bash
 npx firebase deploy --only hosting --project <내 프로젝트 id>
 ```
 
 - 이 명령이 올리기 전에 `scripts/check-release.mjs`로 설정을 확인하고 웹 앱을 새로 빌드한다. 따로 빌드하지 않아도 된다.
-- 파일 이름에 내용의 지문이 붙는 번들과 글꼴만 오래 저장하고, 나머지는 열 때마다 새로 확인한다.
+- 글꼴과 그림(`/assets`)만 오래 저장하고, 화면 코드를 포함한 나머지는 열 때마다 새로 확인한다. 올리는 중에 연 폰이 '없는 파일'이라는 응답을 오래 저장하면 앱이 계속 열리지 않기 때문이다. 같은 이유로 `/_expo`와 `/assets`의 없는 파일에는 첫 화면을 대신 보내지 않는다.
 - `EXPO_PUBLIC_` 값은 빌드할 때 들어간다. `.env`를 바꾸면 다시 빌드해서 올린다.
 - `EXPO_PUBLIC_USE_EMULATOR`가 켜진 채로 올리지 않는다. `scripts/check-release.mjs`가 막는다.
 - 주소를 아는 사람은 누구나 첫 화면을 열 수 있다. 내용은 보안 규칙이 지킨다.
