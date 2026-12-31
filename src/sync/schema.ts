@@ -62,8 +62,15 @@ export const sessionSchema = z.object({
   attempt: z.number().nullable(),
   /** 새 코드로 다시 시작한 뒤 아직 나가지 못한 전 방의 코드 */
   leaving: z.array(z.string()).optional(),
-  /** 새 방으로 옮기기 전에 완료했던 해. 다시 완료하면 지운다 */
-  redo: z.object({ recaps: z.array(year), plans: z.array(year) }).optional(),
+  /** 새 방으로 옮기면서 풀린 해. 다시 확인하거나 완료하면 지운다 */
+  redo: z
+    .object({
+      recaps: z.array(year),
+      plans: z.array(year),
+      // 이 칸이 생기기 전에 저장한 기록에는 없다.
+      sheets: z.array(year).default([]),
+    })
+    .optional(),
 });
 
 export type Session = z.infer<typeof sessionSchema>;

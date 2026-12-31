@@ -1,6 +1,6 @@
 import { addGoal, completePlan, startGoalEdits, toggleGoal } from '../plan';
 import { isRecapOpen, setAnswer } from '../recap';
-import { movedSide, needsRedo, redoYears, trimRedo } from '../restart';
+import { movedSide, redoOf, redoYears, trimRedo } from '../restart';
 import { addQuestion, confirmSheet, questionsOf, removeQuestion } from '../sheet';
 import type { Room } from '../types';
 import { sinceYear } from '../years';
@@ -66,11 +66,11 @@ it('전에 완료한 해만 다시 완료하라고 알리고, 질문지를 확�
   let before = openRecap(makeRoom(), Y);
   before = asMe(before, (r) => addGoal(r, PLAN, { id: 'g1', text: '하나' }));
   const redo = redoYears(before);
-  expect(redo).toEqual({ recaps: ['2026'], plans: [] });
+  expect(redo).toEqual({ recaps: ['2026'], plans: [], sheets: [] });
   const moved = move(before);
-  expect(needsRedo(moved, redo, 'recaps', Y)).toBe(true);
-  expect(needsRedo(moved, redo, 'plans', PLAN)).toBe(false);
-  expect(needsRedo(asMe(moved, (r) => confirmSheet(r, Y)), redo, 'recaps', Y)).toBe(false);
+  expect(redoOf(moved, redo, 'recaps', Y)).toBe('complete');
+  expect(redoOf(moved, redo, 'plans', PLAN)).toBeNull();
+  expect(redoOf(asMe(moved, (r) => confirmSheet(r, Y)), redo, 'recaps', Y)).toBeNull();
 });
 
 it('다시 완료하면 알림을 지우고, 완료하기 전에 또 옮기면 이어 간다', () => {
@@ -81,4 +81,15 @@ it('다시 완료하면 알림을 지우고, 완료하기 전에 또 옮기면 �
   expect(redoYears(moved, redo)).toEqual(redo);
   expect(trimRedo(moved.me, redo)).toEqual(redo);
   expect(trimRedo(completePlan(moved, PLAN), redo)).toBeUndefined();
+});
+
+it('질문지만 확인했던 결산은 질문지를 다시 확인하라고 알리고, 확인하면 지운다', () => {
+  const before = lockSheet(makeRoom(), Y);
+  const redo = redoYears(before);
+  expect(redo).toEqual({ recaps: [], plans: [], sheets: ['2026'] });
+  const moved = move(before);
+  expect(redoOf(moved, redo, 'recaps', Y)).toBe('sheet');
+  expect(redoYears(moved, redo)).toEqual(redo);
+  expect(trimRedo(confirmSheet(moved, Y), redo)).toBeUndefined();
+  expect(redoYears(makeRoom()).sheets).toEqual([]);
 });

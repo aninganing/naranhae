@@ -3,7 +3,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { addGoal, completePlan, movedSide, redoYears } from '@/domain';
-import { asMe, makeRoom, NOW, partnerLeaves } from '@/domain/__tests__/helpers';
+import { asMe, lockSheet, makeRoom, NOW, partnerLeaves } from '@/domain/__tests__/helpers';
 import { useAccount } from '@/features/account/account';
 import { roomStore } from '@/features/room/roomStore';
 import { currentAccount, goToGoogle, googleResult, roomsOrLink, signInWith } from '@/sync/google';
@@ -170,6 +170,22 @@ describe('새 코드로 다시 시작하기', () => {
     await press('목표 다 적었어요');
     expect(screen.queryByText(/새 방으로 옮긴 목표예요/)).toBeNull();
     expect(roomStore.vault.get()?.redo).toBeUndefined();
+  });
+
+  it('질문지만 확인했던 결산은 확인할 때까지 알리고, 전 버전이 저장한 기록도 읽는다', async () => {
+    const room = lockSheet(makeRoom(), 2026);
+    const me = movedSide(room, NOW);
+    await saveSession(makeSession({ me, partner: null, redo: redoYears(room) }));
+    await open('/recap');
+    await press('2026년, 질문지를 다시 확인해 주세요');
+    expect(await screen.findByText(/새 방으로 옮긴 결산이에요/)).toBeOnTheScreen();
+    await press('이 질문지로 할게요');
+    expect(screen.queryByText(/새 방으로 옮긴 결산이에요/)).toBeNull();
+
+    const old = { ...makeSession(), redo: { recaps: ['2026'], plans: [] } };
+    await saveSession(old as never);
+    await act(() => roomStore.load());
+    expect(roomStore.vault.get()?.redo).toEqual({ recaps: ['2026'], plans: [], sheets: [] });
   });
 
   it('아직 상대가 없으면 보여 주지 않는다', async () => {

@@ -41,7 +41,7 @@ import {
 
 /** synced: 다 올림, pending: 올리는 중, stuck: 오래 올리지 못함 */
 export type SyncState = 'synced' | 'pending' | 'stuck';
-/** rejected: 서버가 거절함, opened: 고치려는 순간 상대가 완료해서 결산이 열림, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감, moved: 새 방으로 옮겨서 다시 완료해야 할 해가 있음 */
+/** rejected: 서버가 거절함, opened: 고치려는 순간 상대가 완료해서 결산이 열림, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감, moved: 새 방으로 옮겨서 다시 확인하거나 완료할 해가 있음 */
 export type SyncNotice = 'rejected' | 'opened' | 'adopted' | 'left' | 'moved';
 
 /** 폰에 저장된 내용을 다루는 곳. 스토어가 구현한다. */

@@ -60,7 +60,7 @@ describe('새 코드로 다시 시작하기', () => {
     expect(a.session.code).not.toBe(old);
     expect(recap(a)).toMatchObject({ done: false, sheetSig: '' });
     expect(recap(a).answers.q1).toBe('지우 비밀');
-    expect(a.session.redo).toEqual({ recaps: ['2026'], plans: [] });
+    expect(a.session.redo).toEqual({ recaps: ['2026'], plans: [], sheets: [] });
     expect(a.state.notice).toBe('moved');
     await a.open();
     await until(() => a.session.leaving === undefined);

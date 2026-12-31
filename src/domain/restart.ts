@@ -46,36 +46,51 @@ export function movedSide(room: Room, now: Date): Side {
   };
 }
 
-/** 옮기기 전에 완료했던 해. 다시 완료하라고 알릴 때 쓴다. */
-export type Redo = Record<YearKind, string[]>;
+/** 옮기면서 풀린 해. recaps와 plans는 완료했던 해, sheets는 질문지만 확인했던 결산이다. */
+export type Redo = Record<YearKind | 'sheets', string[]>;
 
 export function redoYears({ me }: Room, before?: Redo): Redo {
-  const pick = (kind: YearKind) =>
-    Object.entries(me[kind])
-      .filter(([year, { done }]) => done || before?.[kind].includes(year))
-      .map(([year]) => year);
-  return { recaps: pick('recaps'), plans: pick('plans') };
+  const done = (kind: YearKind) =>
+    Object.keys(me[kind]).filter(
+      (year) => me[kind][year]!.done || before?.[kind].includes(year),
+    );
+  const recaps = done('recaps');
+  const sheets = Object.keys(me.recaps).filter(
+    (year) =>
+      !recaps.includes(year) &&
+      (me.recaps[year]!.sheetSig !== '' || before?.sheets.includes(year)),
+  );
+  return { recaps, plans: done('plans'), sheets };
 }
 
-/** 다시 완료했거나 뺀 해를 지운다. 남은 것이 없으면 undefined */
+/** 다시 확인하거나 완료한 해와 뺀 해를 지운다. 남은 것이 없으면 undefined */
 export function trimRedo(me: Side, redo: Redo | undefined): Redo | undefined {
   if (!redo) return undefined;
   const left = (kind: YearKind) => redo[kind].filter((year) => me[kind][year]?.done === false);
-  const next = { recaps: left('recaps'), plans: left('plans') };
-  return next.recaps.length + next.plans.length > 0 ? next : undefined;
+  const next = {
+    recaps: left('recaps'),
+    plans: left('plans'),
+    sheets: redo.sheets.filter((year) => me.recaps[year]?.sheetSig === ''),
+  };
+  return Object.values(next).some((years) => years.length > 0) ? next : undefined;
 }
 
-/** 다시 완료하려면 지금 내가 할 일이 있는가. 질문지를 확인하고 상대를 기다리는 동안은 아니다. */
-export function needsRedo(
+/**
+ * 옮긴 해에서 지금 내가 다시 할 일. complete: 다시 완료하기, sheet: 질문지 다시 확인하기.
+ * 질문지를 확인하고 상대를 기다리는 동안은 할 일이 없다.
+ */
+export function redoOf(
   room: Room,
   redo: Redo | undefined,
   kind: YearKind,
   year: number,
-): boolean {
-  if (!trimRedo(room.me, redo)?.[kind].includes(String(year)) || partnerLeft(room)) return false;
-  return (
-    kind === 'plans' ||
-    recapStatus(room, year).kind !== 'choosing' ||
-    !sheetState(room, year).mine
-  );
+): 'complete' | 'sheet' | null {
+  const left = trimRedo(room.me, redo);
+  if (!left || partnerLeft(room)) return null;
+  const key = String(year);
+  if (kind === 'recaps') {
+    if (left.sheets.includes(key)) return 'sheet';
+    if (recapStatus(room, year).kind === 'choosing' && sheetState(room, year).mine) return null;
+  }
+  return left[kind].includes(key) ? 'complete' : null;
 }
