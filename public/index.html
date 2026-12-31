@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // web.app과 firebaseapp.com은 저장 공간이 달라서 한쪽으로 모은다. 로그인 주소(authDomain)와도 같아야 한다.
+      // 미리보기 주소(이름--채널.web.app)는 그대로 둔다.
+      (function () {
+        var match = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.web\.app$/.exec(location.hostname);
+        if (match) {
+          location.replace(
+            'https://' + match[1] + '.firebaseapp.com' + location.pathname + location.search + location.hash
+          );
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="apple-mobile-web-app-title" content="나란해" />
+    <title>%WEB_TITLE%</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background-color: #ffffff;
+      }
+      /* 스크롤은 화면 안의 ScrollView가 맡는다. */
+      body {
+        overflow: hidden;
+      }
+      /* 100vh는 아이폰에서 주소창에 가려지는 높이까지 센다. */
+      #root {
+        display: flex;
+        height: 100%;
+        height: 100dvh;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>나란해를 쓰려면 브라우저 설정에서 자바스크립트를 켜 주세요.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

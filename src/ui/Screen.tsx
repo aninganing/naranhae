@@ -9,8 +9,13 @@ export function Screen({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      // 웹에서 스크롤바가 생겼다 사라지면 폭이 바뀌어 화면이 떨린다.
+      showsVerticalScrollIndicator={false}
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 },
+      ]}>
       {children}
     </ScrollView>
   );
@@ -18,5 +23,5 @@ export function Screen({ children }: PropsWithChildren) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingHorizontal: space.screen, paddingBottom: 32 },
+  content: { paddingHorizontal: space.screen },
 });

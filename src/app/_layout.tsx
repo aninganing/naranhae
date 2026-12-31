@@ -4,17 +4,15 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { currentStep } from '@/features/install/currentStep';
+import { InstallGuide } from '@/features/install/InstallGuide';
 import { useRoomSync } from '@/features/room/useRoomSync';
-import { fonts } from '@/theme';
+import { fontFiles } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    [fonts.regular]: require('@/assets/fonts/Pretendard-Regular.otf'),
-    [fonts.semiBold]: require('@/assets/fonts/Pretendard-SemiBold.otf'),
-    [fonts.bold]: require('@/assets/fonts/Pretendard-Bold.otf'),
-  });
+  const [loaded, error] = useFonts(fontFiles);
   const roomReady = useRoomSync();
   // 글꼴을 못 불러와도 기본 글꼴로 앱을 연다.
   const ready = (loaded || error !== null) && roomReady;
@@ -24,6 +22,9 @@ export default function RootLayout() {
   }, [ready]);
 
   if (!ready) return null;
+
+  const step = currentStep();
+  if (step !== 'none') return <InstallGuide step={step} />;
 
   return (
     <>
