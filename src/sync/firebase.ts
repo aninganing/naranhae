@@ -7,7 +7,7 @@ import {
   type Auth,
   type Dependencies,
 } from 'firebase/auth';
-import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, initializeFirestore, type Firestore } from 'firebase/firestore';
 
 import { authOptions } from './authOptions';
 
@@ -33,12 +33,18 @@ function options(): FirebaseOptions {
   return { apiKey, authDomain, projectId, appId };
 }
 
+/**
+ * 사파리 엔진은 이어진 응답으로 온 새 소식을 최대 30초쯤 붙잡고 있다가 넘겨준다.
+ * 소식이 올 때마다 응답을 끝내는 방식(긴 폴링)을 써서 바로 받는다. 웹에서는 브라우저와 상관없이 같은 방식을 쓴다.
+ */
+const dbSettings = typeof document === 'undefined' ? {} : { experimentalForceLongPolling: true };
+
 type Firebase = { auth: Auth; db: Firestore };
 
 function connect(authWith: Dependencies, name?: string): Firebase {
   const app = initializeApp(options(), name);
   const auth = initializeAuth(app, authWith);
-  const db = getFirestore(app);
+  const db = initializeFirestore(app, dbSettings);
   if (useEmulator) {
     const host = process.env.EXPO_PUBLIC_EMULATOR_HOST || 'localhost';
     connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });

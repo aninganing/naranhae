@@ -54,7 +54,8 @@ export function createRoomStore(storage: KeyValueStorage) {
   }
 
   function set(session: Session | null) {
-    store.setState({ session });
+    // 방에서 나가면 보내지 못한 내용도 없다.
+    store.setState(session ? { session } : { session, sync: 'synced' });
     save();
   }
 

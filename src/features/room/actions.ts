@@ -69,6 +69,7 @@ export async function leave(): Result {
   if (!active) return OFFLINE;
   try {
     await active.leave();
+    roomStore.store.setState({ notice: null });
     return null;
   } catch (error) {
     console.warn('방에서 나가지 못함', error);

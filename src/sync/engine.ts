@@ -1,4 +1,6 @@
 import {
+  disableNetwork,
+  enableNetwork,
   getDocFromServer,
   onSnapshot,
   type DocumentSnapshot,
@@ -56,7 +58,7 @@ export type Vault = {
 };
 
 export type Sync = {
-  /** 앱으로 돌아왔을 때처럼 기다리지 않고 바로 다시 해 본다 */
+  /** 앱으로 돌아왔을 때 연결을 새로 잇고, 기다리지 않고 바로 다시 올려 본다 */
   retryNow(): void;
   /** 서버에서 지워진 것을 확인한 뒤 폰에서도 지운다 */
   leave(): Promise<void>;
@@ -455,8 +457,15 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
 
   return {
     retryNow() {
-      wake();
-      push();
+      if (stopped) return;
+      // 아이폰이 다른 앱에 다녀오는 동안 연결을 멈추면, 끊긴 줄 모르고 새 소식을 받지 못한다.
+      disableNetwork(db)
+        .finally(() => enableNetwork(db))
+        .catch((error) => console.warn('연결을 새로 잇지 못함', error))
+        .finally(() => {
+          wake();
+          push();
+        });
     },
     async leave() {
       paused = true;

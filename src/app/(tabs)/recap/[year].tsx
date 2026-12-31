@@ -2,6 +2,7 @@ import { Redirect, router } from 'expo-router';
 
 import { recapStatus, type Room } from '@/domain';
 import { RecapYear } from '@/features/recap/RecapYear';
+import { useListOnNewRoom } from '@/features/room/useListOnNewRoom';
 import { useRoomYear } from '@/features/room/useRoomYear';
 import { BackHead } from '@/ui/BackHead';
 import { Screen } from '@/ui/Screen';
@@ -9,6 +10,7 @@ import { T } from '@/ui/T';
 import { useKeepScroll } from '@/ui/useKeepScroll';
 
 export default function RecapYearScreen() {
+  useListOnNewRoom();
   const found = useRoomYear('recaps');
   if (!found) return <Redirect href="/recap" />;
   const { kind } = recapStatus(found.room, found.year);

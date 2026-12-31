@@ -1,5 +1,7 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
+
+import { roomStore } from '@/features/room/roomStore';
 
 import { makeSession, saveSession } from './session';
 
@@ -44,4 +46,31 @@ it('상세로 바로 들어와도 목록으로 돌아갈 수 있다', async () =
   await open('/goals/2027');
   await fireEvent.press(screen.getByRole('button', { name: '목표 목록으로' }));
   expect(screen).toHavePathname('/goals');
+});
+
+it('탭을 오가면 보던 해가 남지만, 다른 방으로 바뀌면 목록부터 보여 준다', async () => {
+  await open('/recap');
+  await fireEvent.press(screen.getByRole('button', { name: /^2026년/ }));
+  await fireEvent.press(tab('목표'));
+  await fireEvent.press(screen.getByRole('button', { name: /^2027년/ }));
+  await fireEvent.press(tab('우리'));
+  await fireEvent.press(tab('결산'));
+  expect(screen).toHavePathname('/recap/2026');
+  await fireEvent.press(tab('우리'));
+
+  await act(async () => roomStore.vault.set(makeSession({ code: 'NEWNEW' })));
+  expect(screen).toHavePathname('/us');
+  await fireEvent.press(tab('결산'));
+  expect(screen).toHavePathname('/recap');
+  await fireEvent.press(tab('목표'));
+  expect(screen).toHavePathname('/goals');
+});
+
+it('연도 주소로 바로 연 뒤 방이 바뀌어도 목록이 나온다', async () => {
+  await open('/recap/2026');
+  await fireEvent.press(tab('우리'));
+  await act(async () => roomStore.vault.set(makeSession({ code: 'NEWNEW' })));
+  await fireEvent.press(tab('결산'));
+  expect(screen).toHavePathname('/recap');
+  expect(screen.getByRole('button', { name: /^2026년/ })).toBeOnTheScreen();
 });

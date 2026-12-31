@@ -90,6 +90,17 @@ it('기록이 없거나 찾지 못하면 알리고 시작 화면을 보여 준�
   expect(screen.getByLabelText('내 이름')).toBeOnTheScreen();
 });
 
+it('새 방에 들어가면 지난 안내를 지워서, 나간 뒤 시작 화면에 다시 나오지 않는다', async () => {
+  await comeBack({ kind: 'signedIn', uid: 'A' });
+  jest.mocked(findRooms).mockResolvedValue([]);
+  await open('/start');
+  await screen.findByText(/쓰던 기록이 없어요/);
+  await act(async () => roomStore.vault.set(makeSession()));
+  await act(async () => roomStore.vault.set(null));
+  expect(await screen.findByLabelText('내 이름')).toBeOnTheScreen();
+  expect(screen.queryByText(/쓰던 기록이 없어요/)).toBeNull();
+});
+
 it('찾는 중에 인터넷이 끊기면 기록이 없다고 하지 않는다', async () => {
   jest.spyOn(console, 'warn').mockImplementationOnce(() => {});
   await comeBack({ kind: 'signedIn', uid: 'A' });
