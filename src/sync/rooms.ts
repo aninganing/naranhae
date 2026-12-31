@@ -1,8 +1,8 @@
 import { getDocFromServer, runTransaction, type Firestore } from 'firebase/firestore';
 
 import { createGuest, createHost, fromServer, outgoing, type Outgoing, type Side } from '../domain';
-import { fetchDocs, isDenied, retryDenied, roomRef, sideRef, updatedAtOf, yearRef } from './docs';
-import type { YearDocs } from './diff';
+import { commitStep, fetchDocs, isDenied, retryDenied, roomRef, sideRef, updatedAtOf, yearRef } from './docs';
+import { nextStep, type YearDocs } from './diff';
 import { roomDocSchema, type Session } from './schema';
 
 /** 헷갈리는 0, O, 1, I를 뺀 32자 */
@@ -41,6 +41,26 @@ const onlySide = (side: Side): Outgoing => ({
   plans: {},
 });
 
+/**
+ * 새 방의 질문지를 올린다. 규칙이 이미 있는 방을 보므로 방과 한 번에 올릴 수 없다.
+ * 초대 코드를 보여 주기 전에 올려야, 바로 들어온 상대도 결산할 해를 받는다.
+ */
+async function uploadSheet(db: Firestore, session: Session): Promise<Session> {
+  const { code, me, synced } = session;
+  const step = nextStep(synced, outgoing(me));
+  if (!step || 'left' in step.next.side) return session;
+  const before = updatedAtOf(synced);
+  const updatedAt = Math.max(Date.now(), before + 1);
+  const next: Outgoing = { ...step.next, side: { ...step.next.side, updatedAt } };
+  try {
+    await commitStep(db, code, me.id, { ...step, next }, before);
+    return { ...session, me: { ...me, updatedAt }, synced: next };
+  } catch {
+    // 방은 이미 만들었다. 올라갔는지 확인하고 다시 올리는 일은 engine이 이어서 한다.
+    return { ...session, attempt: updatedAt };
+  }
+}
+
 type CreateInput = { uid: string; name: string; sinceYear: number; now: Date };
 
 export async function createRoom(
@@ -64,7 +84,7 @@ export async function createRoom(
       // 두 명이 찬 방은 읽을 수 없다. 이미 쓰는 코드이므로 다른 코드로 해 본다.
       if (!isDenied(error) || free) throw error;
     }
-    if (free) return { code, me, partner: null, synced, attempt: null };
+    if (free) return uploadSheet(db, { code, me, partner: null, synced, attempt: null });
   }
   throw new Error('쓸 수 있는 초대 코드를 찾지 못했다');
 }
