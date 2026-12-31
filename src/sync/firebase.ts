@@ -1,5 +1,12 @@
-import { initializeApp, type FirebaseOptions } from 'firebase/app';
-import { connectAuthEmulator, initializeAuth, signInAnonymously, type Auth } from 'firebase/auth';
+import { deleteApp, initializeApp, type FirebaseOptions } from 'firebase/app';
+import {
+  connectAuthEmulator,
+  initializeAuth,
+  inMemoryPersistence,
+  signInAnonymously,
+  type Auth,
+  type Dependencies,
+} from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 
 import { authOptions } from './authOptions';
@@ -26,21 +33,33 @@ function options(): FirebaseOptions {
   return { apiKey, authDomain, projectId, appId };
 }
 
-let firebase: { auth: Auth; db: Firestore } | null = null;
+type Firebase = { auth: Auth; db: Firestore };
 
-/** 처음 쓸 때 연결한다. */
-export function getFirebase() {
-  if (firebase) return firebase;
-  const app = initializeApp(options());
-  const auth = initializeAuth(app, authOptions);
+function connect(authWith: Dependencies, name?: string): Firebase {
+  const app = initializeApp(options(), name);
+  const auth = initializeAuth(app, authWith);
   const db = getFirestore(app);
   if (useEmulator) {
     const host = process.env.EXPO_PUBLIC_EMULATOR_HOST || 'localhost';
     connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
     connectFirestoreEmulator(db, host, 8080);
   }
-  firebase = { auth, db };
-  return firebase;
+  return { auth, db };
+}
+
+let firebase: Firebase | null = null;
+
+/** 처음 쓸 때 연결한다. */
+export const getFirebase = (): Firebase => (firebase ??= connect(authOptions));
+
+/** 지금 로그인은 그대로 두고, 다른 계정으로 잠깐 연결해 일한다. 폰에 남기지 않는다. */
+export async function withOtherLogin<T>(run: (other: Firebase) => Promise<T>): Promise<T> {
+  const other = connect({ persistence: inMemoryPersistence }, `other-${Date.now()}`);
+  try {
+    return await run(other);
+  } finally {
+    await deleteApp(other.auth.app);
+  }
 }
 
 /** 이 폰에 남아 있는 로그인. 없으면 null */
