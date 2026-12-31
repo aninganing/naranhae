@@ -3,10 +3,13 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { roomStore } from '@/features/room/roomStore';
+import { startSync } from '@/sync/engine';
+import { currentUid } from '@/sync/firebase';
 import { createRoom, joinRoom, RoomError } from '@/sync/rooms';
 
 import { makeSession, saveSession } from './session';
 
+jest.mock('@/sync/engine');
 jest.mock('@/sync/rooms', () => ({
   ...jest.requireActual('@/sync/rooms'),
   createRoom: jest.fn(),
@@ -96,4 +99,25 @@ it('나가기는 한 번 더 확인하고, 연결되지 않았으면 나가지 �
   await press('모두 지우고 나가기');
   expect(await screen.findByText(/인터넷을 확인/)).toBeOnTheScreen();
   expect(roomStore.vault.get()).not.toBeNull();
+});
+
+it('방에서 나가면 그 방의 알림이 시작 화면에 남지 않는다', async () => {
+  const leaving = jest.fn(async () => roomStore.vault.set(null));
+  jest.mocked(currentUid).mockResolvedValueOnce('A');
+  jest.mocked(startSync).mockReturnValueOnce({
+    leave: leaving,
+    stop: jest.fn(),
+    retryNow: jest.fn(),
+    restart: jest.fn(),
+  } as never);
+  await saveSession(makeSession());
+  await open();
+  await fireEvent.press(await screen.findByRole('tab', { name: '우리' }));
+  await act(async () => roomStore.store.setState({ notice: 'moved', sync: 'stuck' }));
+  await press('이 방 나가기');
+  await press('모두 지우고 나가기');
+  expect(await screen.findByLabelText('내 이름')).toBeOnTheScreen();
+  expect(leaving).toHaveBeenCalled();
+  expect(screen.queryByText(/새 방으로 옮겼어요/)).toBeNull();
+  expect(screen.queryByText(/아직 보내지 못한/)).toBeNull();
 });

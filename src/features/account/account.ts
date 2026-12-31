@@ -30,6 +30,12 @@ export type AccountStep =
 export const useAccount = create<{ step: AccountStep }>(() => ({ step: { kind: 'idle' } }));
 const setStep = (step: AccountStep) => useAccount.setState({ step });
 
+// 방에 들어가거나 나가면 전 화면에서 보여 준 안내는 지난 일이다.
+roomStore.store.subscribe(({ session }, before) => {
+  const { step } = useAccount.getState();
+  if (session?.code !== before.session?.code && step.kind === 'idle' && step.message) closeChoice();
+});
+
 export async function openGoogle(intent: 'link' | 'load') {
   setStep({ kind: 'busy' });
   try {
