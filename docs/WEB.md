@@ -16,7 +16,7 @@
 - `app.json`의 `web.output`은 `single`.
 - `public/manifest.json`: `name`과 `short_name`은 나란해, `display`는 `standalone`, `start_url`은 `/`, 배경색과 테마색은 `#FFFFFF`, 아이콘 192와 512. 아이콘은 `python3 scripts/draw-icons.py`로 그린다.
 - `public/index.html`에 manifest 링크, `apple-touch-icon`(180×180 PNG, 투명 배경 없음), `lang="ko"`, `viewport-fit=cover`를 넣는다.
-- 초기 화면은 `public/index.html`에 직접 넣는다. React로 그리면 화면 코드를 다 받은 뒤에야 보인다. 네이티브용 `expo-splash-screen` 설정은 웹에 적용되지 않는다. 네이티브 초기 화면과 아이콘 그림도 `scripts/draw-icons.py`로 그리며, Expo Go에서는 볼 수 없고 따로 빌드한 앱에서만 보인다. 오래 걸릴 때의 안내는 글꼴도 아직 받지 않았으므로 아이폰 기본 글꼴로 보인다.
+- 초기 화면은 `public/index.html`에 직접 넣는다. React로 그리면 화면 코드를 다 받은 뒤에야 보인다. 네이티브용 `expo-splash-screen` 설정은 웹에 적용되지 않는다. 네이티브 초기 화면과 아이콘 그림도 `scripts/draw-icons.py`로 그리며, Expo Go에서는 볼 수 없고 따로 빌드한 앱에서만 보인다. Android는 초기 화면 그림을 지름 192 원으로 자르므로 폭을 190으로 줄인다. 오래 걸릴 때의 안내는 글꼴도 아직 받지 않았으므로 아이폰 기본 글꼴로 보인다.
 - 아이폰 홈 화면 앱은 열릴 때 웹 화면 높이가 한 번 줄어든다(상태 표시줄만큼). 초기 화면의 원은 `50%`가 아니라 폰 화면 높이(`screen.height`)를 기준으로 놓아 위로 튀지 않게 한다.
 - 글꼴은 웹에서 Pretendard woff2를 쓴다. 드문 글자도 같은 글꼴로 보이도록 일부 글자만 담은 파일이 아니라 전체 파일을 쓴다(세 굵기 약 2.3MB).
 - 서비스 워커는 넣지 않는다. 예전 화면이 캐시에 남아 업데이트가 안 보이는 문제를 피하기 위해서다. 그래서 **앱을 열 때는 인터넷이 필요하다.** 열린 뒤 끊기면 계속 쓸 수 있고, 다시 연결되면 올린다.
