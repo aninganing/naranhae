@@ -9,6 +9,7 @@ type Props = {
   onPress: () => void;
   accessibilityLabel?: string;
   color?: ColorName;
+  align?: 'flex-start' | 'center';
 };
 
 export function TextButton({
@@ -16,13 +17,14 @@ export function TextButton({
   onPress,
   accessibilityLabel = label,
   color = 'soft',
+  align = 'flex-start',
 }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.button, { alignSelf: align }, pressed && styles.pressed]}>
       <T variant="action" color={color}>
         {label}
       </T>
@@ -31,6 +33,6 @@ export function TextButton({
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: size.touch, alignSelf: 'flex-start', justifyContent: 'center' },
+  button: { minHeight: size.touch, justifyContent: 'center' },
   pressed: { opacity: 0.65 },
 });
