@@ -1,4 +1,12 @@
-import { getDocFromServer, runTransaction, type Firestore } from 'firebase/firestore';
+import {
+  collection,
+  getDocFromServer,
+  getDocsFromServer,
+  query,
+  runTransaction,
+  where,
+  type Firestore,
+} from 'firebase/firestore';
 
 import { createGuest, createHost, fromServer, outgoing, type Outgoing, type Side } from '../domain';
 import { commitStep, fetchDocs, isDenied, retryDenied, roomRef, sideRef, updatedAtOf, yearRef } from './docs';
@@ -42,33 +50,42 @@ const onlySide = (side: Side): Outgoing => ({
 });
 
 /**
- * 새 방의 질문지를 올린다. 규칙이 이미 있는 방을 보므로 방과 한 번에 올릴 수 없다.
+ * 새 방의 질문지를 모두 올린다. 규칙이 이미 있는 방을 보므로 방과 한 번에 올릴 수 없다.
  * 초대 코드를 보여 주기 전에 올려야, 바로 들어온 상대도 결산할 해를 받는다.
  */
-async function uploadSheet(db: Firestore, session: Session): Promise<Session> {
-  const { code, me, synced } = session;
-  const step = nextStep(synced, outgoing(me));
-  if (!step || 'left' in step.next.side) return session;
-  const before = updatedAtOf(synced);
-  const updatedAt = Math.max(Date.now(), before + 1);
-  const next: Outgoing = { ...step.next, side: { ...step.next.side, updatedAt } };
-  try {
-    await commitStep(db, code, me.id, { ...step, next }, before);
-    return { ...session, me: { ...me, updatedAt }, synced: next };
-  } catch {
-    // 방은 이미 만들었다. 올라갔는지 확인하고 다시 올리는 일은 engine이 이어서 한다.
-    return { ...session, attempt: updatedAt };
+async function uploadSheets(db: Firestore, created: Session): Promise<Session> {
+  let session = created;
+  for (;;) {
+    const { code, me, synced } = session;
+    const step = nextStep(synced, outgoing(me));
+    if (step?.write?.kind !== 'sheets' || 'left' in step.next.side) return session;
+    const before = updatedAtOf(synced);
+    const updatedAt = Math.max(Date.now(), before + 1);
+    const next: Outgoing = { ...step.next, side: { ...step.next.side, updatedAt } };
+    try {
+      await commitStep(db, code, me.id, { ...step, next }, before);
+      session = { ...session, me: { ...me, updatedAt }, synced: next };
+    } catch {
+      // 방은 이미 만들었다. 올라갔는지 확인하고 다시 올리는 일은 engine이 이어서 한다.
+      return { ...session, attempt: updatedAt };
+    }
   }
 }
 
 type CreateInput = { uid: string; name: string; sinceYear: number; now: Date };
 
-export async function createRoom(
+export const createRoom = (
   db: Firestore,
   { uid, name, sinceYear, now }: CreateInput,
+  newCode?: () => string,
+): Promise<Session> => createRoomWith(db, createHost({ id: uid, name, sinceYear, now }), newCode);
+
+/** 내 몫을 갖고 새 방을 만든다. */
+export async function createRoomWith(
+  db: Firestore,
+  me: Side,
   newCode: () => string = randomCode,
 ): Promise<Session> {
-  const me = createHost({ id: uid, name, sinceYear, now });
   const synced = onlySide(me);
   for (let tries = 0; tries < 5; tries++) {
     const code = newCode();
@@ -77,14 +94,14 @@ export async function createRoom(
       await runTransaction(db, async (tx) => {
         free = !(await tx.get(roomRef(db, code))).exists();
         if (!free) return;
-        tx.set(roomRef(db, code), { members: [uid] });
-        tx.set(sideRef(db, code, uid), synced.side);
+        tx.set(roomRef(db, code), { members: [me.id] });
+        tx.set(sideRef(db, code, me.id), synced.side);
       });
     } catch (error) {
       // 두 명이 찬 방은 읽을 수 없다. 이미 쓰는 코드이므로 다른 코드로 해 본다.
       if (!isDenied(error) || free) throw error;
     }
-    if (free) return uploadSheet(db, { code, me, partner: null, synced, attempt: null });
+    if (free) return uploadSheets(db, { code, me, partner: null, synced, attempt: null });
   }
   throw new Error('쓸 수 있는 초대 코드를 찾지 못했다');
 }
@@ -111,6 +128,22 @@ export async function openRoom(
     me = createGuest({ id: uid, name: me.name, host: partner, now });
   }
   return { code, me, partner, synced, attempt: null };
+}
+
+/** 내가 멤버인 방을 모두 연다. 나간 방은 뺀다. */
+export async function findRooms(db: Firestore, uid: string, now: Date): Promise<Session[]> {
+  const mine = query(collection(db, 'rooms'), where('members', 'array-contains', uid));
+  const { docs } = await getDocsFromServer(mine);
+  const sessions = await Promise.all(
+    docs.map(({ id: code }) =>
+      openRoom(db, code, uid, now).catch((error) => {
+        if (error instanceof RoomError && error.reason === 'closed') return null;
+        // 하나라도 읽지 못하면 없는 것처럼 보이지 않게 실패로 알린다.
+        throw error;
+      }),
+    ),
+  );
+  return sessions.filter((session) => session !== null);
 }
 
 type JoinInput = { uid: string; name: string; code: string; now: Date };

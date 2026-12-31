@@ -60,6 +60,10 @@ export const sessionSchema = z.object({
   synced: outgoingSchema,
   /** 올렸지만 응답을 받지 못했을 수 있는 쓰기의 updatedAt */
   attempt: z.number().nullable(),
+  /** 새 코드로 다시 시작한 뒤 아직 나가지 못한 전 방의 코드 */
+  leaving: z.array(z.string()).optional(),
+  /** 새 방으로 옮기기 전에 완료했던 해. 다시 완료하면 지운다 */
+  redo: z.object({ recaps: z.array(year), plans: z.array(year) }).optional(),
 });
 
 export type Session = z.infer<typeof sessionSchema>;

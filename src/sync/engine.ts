@@ -7,7 +7,15 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 
-import { adoptServer, fromServer, outgoing, type Outgoing } from '../domain';
+import {
+  adoptServer,
+  fromServer,
+  movedSide,
+  outgoing,
+  redoYears,
+  trimRedo,
+  type Outgoing,
+} from '../domain';
 import { nextStep, same } from './diff';
 import {
   commitStep,
@@ -21,7 +29,7 @@ import {
   yearRef,
   yearsRef,
 } from './docs';
-import { leaveRoom } from './rooms';
+import { createRoomWith, leaveRoom } from './rooms';
 import {
   planDocSchema,
   recapDocSchema,
@@ -33,8 +41,8 @@ import {
 
 /** synced: 다 올림, pending: 올리는 중, stuck: 오래 올리지 못함 */
 export type SyncState = 'synced' | 'pending' | 'stuck';
-/** rejected: 서버가 거절함, opened: 고치려는 순간 상대가 완료해서 결산이 열림, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감 */
-export type SyncNotice = 'rejected' | 'opened' | 'adopted' | 'left';
+/** rejected: 서버가 거절함, opened: 고치려는 순간 상대가 완료해서 결산이 열림, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감, moved: 새 방으로 옮겨서 다시 완료해야 할 해가 있음 */
+export type SyncNotice = 'rejected' | 'opened' | 'adopted' | 'left' | 'moved';
 
 /** 폰에 저장된 내용을 다루는 곳. 스토어가 구현한다. */
 export type Vault = {
@@ -52,6 +60,8 @@ export type Sync = {
   retryNow(): void;
   /** 서버에서 지워진 것을 확인한 뒤 폰에서도 지운다 */
   leave(): Promise<void>;
+  /** 내 글을 갖고 새 방을 만든 뒤 전 방에서 나간다. 새 방을 만들지 못하면 그대로 둔다 */
+  restart(now: Date): Promise<void>;
   /** 멈추고, 하던 요청이 끝날 때까지 기다릴 수 있게 돌려준다 */
   stop(): Promise<void>;
 };
@@ -222,6 +232,24 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
         // 끝나는 사이에 새로 바뀐 것이 있으면 이어서 한다.
         if (checkServer || hasUnsent()) push();
       });
+  }
+
+  // ── 전에 쓰던 방에서 나가기 ─────────────────────────────────
+
+  /** 새 코드로 다시 시작하면서 나가지 못한 방에서 마저 나간다. */
+  async function leaveOldRooms() {
+    for (;;) {
+      const [old, ...rest] = vault.get()?.leaving ?? [];
+      if (!old || stopped) return;
+      await leaveRoom(db, old, uid);
+      patch({ leaving: rest.length > 0 ? rest : undefined });
+    }
+  }
+
+  function retryLeaving(delay = retryMs) {
+    leaveOldRooms().catch(() => {
+      if (!stopped) later(delay, () => retryLeaving(Math.min(delay * 2, MAX_RETRY_MS)));
+    });
   }
 
   // ── 받기 ────────────────────────────────────────────────
@@ -423,6 +451,7 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
   );
   if (hasUnsent()) markPending();
   push();
+  retryLeaving();
 
   return {
     retryNow() {
@@ -434,6 +463,8 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
       wake();
       try {
         await running;
+        // 나가면 전 방의 코드도 잊으므로 먼저 나간다.
+        await leaveOldRooms();
         await leaveRoom(db, code, uid);
       } catch (error) {
         paused = false;
@@ -443,6 +474,36 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
       stop();
       vault.set(null);
       await vault.saved();
+    },
+    async restart(now) {
+      paused = true;
+      wake();
+      try {
+        await running;
+        const before = vault.get();
+        if (!before || stopped) throw new Error('들어간 방이 없다');
+        const created = await createRoomWith(db, movedSide(before, now));
+        const latest = vault.get();
+        if (!latest || stopped) throw new Error('들어간 방이 없다');
+        // 만드는 동안 적은 것도 옮긴다.
+        const me =
+          latest.me === before.me
+            ? created.me
+            : {
+                ...movedSide({ me: latest.me, partner: before.partner }, now),
+                updatedAt: created.me.updatedAt,
+              };
+        // 전 방에 새 방의 내용을 올리지 않게 멈춘 다음, 나갈 코드와 새 방을 한 번에 저장한다.
+        stop();
+        const redo = trimRedo(me, redoYears(latest, latest.redo));
+        vault.set({ ...created, me, leaving: [...(latest.leaving ?? []), code], redo });
+        if (redo) vault.notify('moved');
+        await vault.saved();
+      } catch (error) {
+        paused = false;
+        push();
+        throw error;
+      }
     },
     async stop() {
       stop();
