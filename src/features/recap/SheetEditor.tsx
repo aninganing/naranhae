@@ -46,6 +46,7 @@ export function SheetEditor({ room, year }: Props) {
             {(question.by === 'base' || question.by === room.me.role) && (
               <TextButton
                 label="빼기"
+                align="center"
                 accessibilityLabel={`${question.text} 빼기`}
                 onPress={() => update((now) => removeQuestion(now, year, question.id, Date.now()))}
               />
@@ -68,6 +69,7 @@ export function SheetEditor({ room, year }: Props) {
               </T>
               <TextButton
                 label="다시 넣기"
+                align="center"
                 accessibilityLabel={`${text} 다시 넣기`}
                 onPress={() => update((now) => restoreQuestion(now, year, id, Date.now()))}
               />

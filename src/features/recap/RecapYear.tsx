@@ -1,9 +1,5 @@
-import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-
-import { canRemoveYear, recapStatus, removeYear, type Room } from '@/domain';
-import { roomStore } from '@/features/room/roomStore';
-import { TextButton } from '@/ui/TextButton';
+import { recapStatus, type Room } from '@/domain';
+import { RemoveYear } from '@/features/room/RemoveYear';
 
 import { AnswerCircles } from './AnswerCircles';
 import { MyAnswers } from './MyAnswers';
@@ -14,19 +10,10 @@ type Props = { room: Room; year: number };
 
 /** 한 해 결산. 두 사람의 상태에 맞는 화면을 고른다. */
 export function RecapYear({ room, year }: Props) {
-  function remove() {
-    router.dismissTo('/recap');
-    roomStore.update((now) => removeYear(now, 'recaps', year));
-  }
-
   return (
     <>
       <Content room={room} year={year} />
-      {canRemoveYear(room, 'recaps', year) && (
-        <View style={styles.remove}>
-          <TextButton label="이 해 빼기" color="bad" onPress={remove} />
-        </View>
-      )}
+      <RemoveYear room={room} kind="recaps" year={year} />
     </>
   );
 }
@@ -44,5 +31,3 @@ function Content({ room, year }: Props) {
       return <MyAnswers me={room.me} year={year} />;
   }
 }
-
-const styles = StyleSheet.create({ remove: { marginTop: 24 } });

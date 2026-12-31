@@ -1,10 +1,13 @@
 import { Redirect } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { StartForm } from '@/features/room/StartForm';
 import { useRoom } from '@/features/room/roomStore';
 import { SyncNotice } from '@/features/room/SyncNotice';
 import { Screen } from '@/ui/Screen';
+import { personColors } from '@/theme';
 import { T } from '@/ui/T';
+import { TwoCircles } from '@/ui/TwoCircles';
 
 export default function Start() {
   const session = useRoom((state) => state.session);
@@ -13,6 +16,12 @@ export default function Start() {
   return (
     <>
       <Screen>
+        <View style={styles.circles}>
+          <TwoCircles
+            left={{ color: personColors.host.bg }}
+            right={{ color: personColors.guest.bg }}
+          />
+        </View>
         <T variant="display" accessibilityRole="header">
           나란해
         </T>
@@ -23,3 +32,5 @@ export default function Start() {
     </>
   );
 }
+
+const styles = StyleSheet.create({ circles: { marginTop: 12, marginBottom: 20 } });
