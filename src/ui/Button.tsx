@@ -30,6 +30,7 @@ export function Button({ label, onPress, disabled = false }: Props) {
 const styles = StyleSheet.create({
   button: {
     minHeight: size.control,
+    paddingHorizontal: 20,
     borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 /**
  * 웹과 달리 RN은 직접 넣은 글꼴의 굵기를 fontWeight로 골라 주지 않는다.
@@ -42,3 +42,8 @@ export const typography = {
 } as const;
 
 export type TypographyName = keyof typeof typography;
+
+// 웹에서만 쓰는 CSS라 RN 타입에는 없다. 한글을 낱말 단위로 줄바꿈하고, 한 줄보다 긴 낱말만 자른다.
+export const webWrap = Platform.select({
+  web: { wordBreak: 'keep-all', overflowWrap: 'anywhere' } as TextStyle,
+});
