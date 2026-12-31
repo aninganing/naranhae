@@ -3,7 +3,7 @@ import { setDoc } from 'firebase/firestore';
 import { addQuestion } from '../../src/domain';
 import { fetchDocs, sideRef } from '../../src/sync/docs';
 import { closeAll, until } from './helpers';
-import { couple, finishRecap, lockedCouple, recap, theirRecap, Y } from './people';
+import { couple, finishRecap, guest, host, lockedCouple, recap, theirRecap, Y } from './people';
 
 afterEach(closeAll);
 
@@ -54,5 +54,28 @@ describe('인터넷이 끊겼을 때', () => {
     expect(a.state.notice).toBeNull();
     expect(recap(a).extras).toHaveLength(1);
     await until(() => theirRecap(b)?.extras.length === 1 && b.session.partner?.name === '새 이름');
+  });
+});
+
+describe('앱으로 돌아와 연결을 새로 이을 때', () => {
+  it('혼자 기다리던 방에 들어온 상대가 보인다', async () => {
+    const a = await host();
+    a.sync!.retryNow();
+    a.sync!.retryNow();
+    await guest(a.session.code);
+    await until(() => a.session.partner?.name === '민준');
+  });
+
+  it('올리던 글을 잃지 않고, 상대 소식도 이어서 받는다', async () => {
+    const { a, b } = await lockedCouple();
+    finishRecap(a);
+    a.sync!.retryNow();
+    b.sync!.retryNow();
+    await until(() => theirRecap(b)?.done === true, 20_000);
+    finishRecap(b);
+    b.sync!.retryNow();
+    await until(() => theirRecap(a)?.answers.q1 === '민준 비밀', 20_000);
+    await until(() => theirRecap(b)?.answers.q1 === '지우 비밀', 20_000);
+    expect(a.state.notice).toBeNull();
   });
 });
