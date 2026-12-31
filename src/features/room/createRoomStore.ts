@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 
-import type { Room, Side } from '../../domain';
+import { trimRedo, type Room, type Side } from '../../domain';
 import type { SyncNotice, SyncState, Vault } from '../../sync/engine';
 import { sessionSchema, type Session } from '../../sync/schema';
 
@@ -94,7 +94,7 @@ export function createRoomStore(storage: KeyValueStorage) {
       const { session } = store.getState();
       if (!session) return;
       const me = act({ me: session.me, partner: session.partner });
-      if (me !== session.me) set({ ...session, me });
+      if (me !== session.me) set({ ...session, me, redo: trimRedo(me, session.redo) });
     },
   };
 }

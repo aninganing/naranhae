@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   addableYears,
   addYear,
+  needsRedo,
   percent,
   planOf,
   planStatus,
@@ -46,7 +47,11 @@ export function GoalsYears() {
           <YearCard
             key={year}
             year={year}
-            status={statusText(room, year)}
+            status={
+              needsRedo(room, room.redo, 'plans', year)
+                ? '다시 완료해 주세요'
+                : statusText(room, year)
+            }
             onPress={() => router.push(`/goals/${year}`)}>
             {planStatus(room, year).kind === 'opened' && room.partner && (
               <View style={styles.rings}>

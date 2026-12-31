@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { planOf, planStatus, startGoalEdits, toggleGoal, type Room } from '@/domain';
+import { RedoNote } from '@/features/room/RedoNote';
 import { RemoveYear } from '@/features/room/RemoveYear';
 import { roomStore } from '@/features/room/roomStore';
 import { T } from '@/ui/T';
@@ -34,6 +35,9 @@ export function GoalsYear({ room, year }: Props) {
   const editing = !mine.done || mine.draft !== undefined;
   return (
     <View style={[styles.box, opened && styles.opened]}>
+      <RedoNote kind="plans" year={year}>
+        새 방으로 옮긴 목표예요. 살펴보고 ‘목표 다 적었어요’를 다시 눌러 주세요. 체크도 남아 있어요.
+      </RedoNote>
       {status.kind === 'writing' && (
         <T color="soft">
           {status.partnerDone

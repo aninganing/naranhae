@@ -10,6 +10,7 @@ import {
   submitRecap,
   type Room,
 } from '@/domain';
+import { RedoNote } from '@/features/room/RedoNote';
 import { roomStore } from '@/features/room/roomStore';
 import { colors, personColors } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -28,6 +29,9 @@ export function AnswerCircles({ room, year }: Props) {
 
   return (
     <View style={styles.box}>
+      <RedoNote kind="recaps" year={year}>
+        새 방으로 옮긴 결산이에요. 적은 답을 살펴보고 다시 보내 주세요.
+      </RedoNote>
       <View>
         <T color="soft">
           {status.kind === 'writing'

@@ -6,6 +6,7 @@ import { T } from '@/ui/T';
 import { TwoCircles } from '@/ui/TwoCircles';
 
 import { InviteCode } from './InviteCode';
+import { Restart } from './Restart';
 import { useRoom } from './roomStore';
 import { SinceYear } from './SinceYear';
 
@@ -19,9 +20,12 @@ export function RoomInfo() {
     <View style={styles.info}>
       <TwoCircles left={person(me)} right={partner && !left ? person(partner) : undefined} />
       {left && (
-        <T variant="name" style={styles.center}>
-          상대가 나갔어요
-        </T>
+        <>
+          <T variant="name" style={styles.center}>
+            상대가 나갔어요
+          </T>
+          <Restart partnerLeft />
+        </>
       )}
       {!partner && <InviteCode name={me.name} code={code} />}
       {partner && !left && (
