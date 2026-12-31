@@ -38,10 +38,68 @@
         height: 100dvh;
       }
     </style>
+    <style>
+      /* 초기 화면. 색은 src/theme/colors.ts와 같아야 한다(src/ui/__tests__/splash.test.ts가 확인한다). */
+      #splash {
+        position: fixed;
+        inset: 0;
+        background-color: #ffffff;
+        transition: opacity 0.2s;
+      }
+      #splash.leaving {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        position: absolute;
+        top: calc(var(--middle, 50%) - 76px);
+        left: calc(50% - 132px);
+      }
+      #splash-slow {
+        position: absolute;
+        top: calc(var(--middle, 50%) + 100px);
+        right: 20px;
+        left: 20px;
+        margin: 0;
+        color: #6a6d75;
+        font-family: -apple-system, 'Apple SD Gothic Neo', sans-serif;
+        text-align: center;
+        word-break: keep-all;
+        font-size: 15px;
+        line-height: 23px;
+      }
+    </style>
+    <noscript>
+      <style>
+        #splash {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
 
   <body>
     <noscript>나란해를 쓰려면 브라우저 설정에서 자바스크립트를 켜 주세요.</noscript>
     <div id="root"></div>
+    <!-- 화면 코드를 받는 동안 보인다. 첫 화면이 그려지면 src/ui/useHideSplash.ts가 지운다. -->
+    <div id="splash">
+      <svg width="264" height="152" viewBox="0 0 264 152" role="img" aria-label="나란해">
+        <circle cx="76" cy="76" r="74" fill="#EAF0FA" />
+        <circle cx="188" cy="76" r="74" fill="#FBEFE9" />
+        <path d="M132 27.63A74 74 0 0 1 132 124.37A74 74 0 0 1 132 27.63" fill="#D9D3E2" />
+      </svg>
+      <p id="splash-slow" role="status"></p>
+    </div>
+    <script>
+      // 아이폰 홈 화면 앱은 처음에 웹 화면 높이를 크게 잡았다가 상태 표시줄만큼 줄인다.
+      // 50%에 두면 원이 위로 튀므로, 바뀌지 않는 폰 화면 높이로 자리를 정한다. 50은 상태 표시줄의 대략적인 높이다.
+      if (navigator.standalone && innerHeight > innerWidth) {
+        document.getElementById('splash').style.setProperty('--middle', screen.height / 2 - 50 + 'px');
+      }
+      setTimeout(function () {
+        var slow = document.getElementById('splash-slow');
+        if (slow) slow.textContent = '인터넷 연결을 확인하고 다시 열어 주세요.';
+      }, 10000);
+    </script>
   </body>
 </html>

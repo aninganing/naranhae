@@ -74,3 +74,8 @@ it('연도 주소로 바로 연 뒤 방이 바뀌어도 목록이 나온다', as
   expect(screen).toHavePathname('/recap');
   expect(screen.getByRole('button', { name: /^2026년/ })).toBeOnTheScreen();
 });
+
+it('없는 주소로 열면 처음 화면이 나온다', async () => {
+  await open('/nowhere');
+  expect(screen).toHavePathname('/recap');
+});

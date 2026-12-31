@@ -9,11 +9,13 @@ import { BackHead } from '@/ui/BackHead';
 import { Button } from '@/ui/Button';
 import { T } from '@/ui/T';
 import { useVisibleArea } from '@/ui/useVisibleArea';
+import { useHideSplash } from '@/ui/useHideSplash';
 
 type Props = { room: Room; year: number; question: Question; onClose: () => void };
 
 /** '입력'을 눌러야 저장한다. 누르지 않고 나가면 이번에 적은 글은 사라진다. */
 export function AnswerEditor({ room, year, question, onClose }: Props) {
+  useHideSplash();
   const insets = useSafeAreaInsets();
   const area = useVisibleArea();
   const editable = recapStatus(room, year).kind === 'writing';
