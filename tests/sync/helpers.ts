@@ -134,6 +134,12 @@ export class Phone {
   }
 }
 
+/**
+ * 오래 끊겼다가 다시 이어질 때까지 기다리는 시간. Node용 SDK는 끊겨 있던 만큼 다시 시도하는 간격을 늘려서
+ * 20초를 넘길 때가 있다. 웹은 엔진이 길어도 10초마다 다시 올린다.
+ */
+export const RECONNECT_MS = 45_000;
+
 export async function until(check: () => boolean, ms = 10_000): Promise<void> {
   const end = Date.now() + ms;
   while (!check()) {

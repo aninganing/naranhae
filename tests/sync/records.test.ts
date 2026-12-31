@@ -3,7 +3,7 @@ import { getDoc } from 'firebase/firestore';
 import { addYear, isRecapOpen, setAnswer } from '../../src/domain';
 import { sideRef } from '../../src/sync/docs';
 import { findRooms, joinRoom } from '../../src/sync/rooms';
-import { closeAll, Phone, signIn, until } from './helpers';
+import { closeAll, Phone, RECONNECT_MS, signIn, until } from './helpers';
 import { couple, finishRecap, guest, host, lockedCouple, NOW, recap, room, theirRecap, Y } from './people';
 
 afterEach(closeAll);
@@ -95,8 +95,7 @@ describe('새 코드로 다시 시작하기', () => {
     a.account.relay.restore();
     a.act((r) => setAnswer(r, Y, 'q1', '계속 쓰기'));
     finishRecap(a);
-    // 끊겼다가 다시 연결되기까지 몇 초 걸린다.
-    await until(() => theirRecap(b)?.done === true, 20_000);
+    await until(() => theirRecap(b)?.done === true, RECONNECT_MS);
   });
 
   it('나가기 전에 끊기고 앱이 꺼져도, 다시 연결되면 전 방에서 나간다', async () => {
@@ -109,7 +108,7 @@ describe('새 코드로 다시 시작하기', () => {
     expect(a.session.leaving).toEqual([old]);
     a.account.relay.restore();
     await a.open();
-    await until(() => a.session.leaving === undefined, 20_000);
+    await until(() => a.session.leaving === undefined, RECONNECT_MS);
     await until(() => b.session.partner?.left === true);
   });
 });
