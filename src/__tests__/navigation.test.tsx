@@ -29,11 +29,11 @@ it('세 탭을 오갈 수 있다', async () => {
 });
 
 it.each([
-  ['결산', '/recap'],
-  ['목표', '/goals'],
-])('%s 목록에서 연도 상세로 갔다가 돌아온다', async (name, path) => {
+  ['결산', '/recap', '2026년, 질문 고르는 중'],
+  ['목표', '/goals', '2026년 보기'],
+])('%s 목록에서 연도 상세로 갔다가 돌아온다', async (name, path, card) => {
   await open(path);
-  await fireEvent.press(screen.getByRole('button', { name: '2026년 보기' }));
+  await fireEvent.press(screen.getByRole('button', { name: card }));
   expect(screen).toHavePathname(`${path}/2026`);
   expect(screen.getByRole('header', { name: `2026년 ${name}` })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: `${name} 목록으로` }));
