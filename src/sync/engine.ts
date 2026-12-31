@@ -33,8 +33,8 @@ import {
 
 /** synced: 다 올림, pending: 올리는 중, stuck: 오래 올리지 못함 */
 export type SyncState = 'synced' | 'pending' | 'stuck';
-/** rejected: 서버가 거절함, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감 */
-export type SyncNotice = 'rejected' | 'adopted' | 'left';
+/** rejected: 서버가 거절함, opened: 고치려는 순간 상대가 완료해서 결산이 열림, adopted: 다른 기기의 기록을 따름, left: 다른 기기에서 방을 나감 */
+export type SyncNotice = 'rejected' | 'opened' | 'adopted' | 'left';
 
 /** 폰에 저장된 내용을 다루는 곳. 스토어가 구현한다. */
 export type Vault = {
@@ -144,8 +144,13 @@ export function startSync({ db, vault, retryMs = 1000, stuckMs = 10_000 }: Optio
       patch({ synced: docs, attempt: null });
     } else {
       const unsent = nextStep(session.synced, outgoing(session.me)) !== null;
-      patch({ me: adoptServer(session.me, docs), synced: docs, attempt: null });
-      if (rejected) vault.notify('rejected');
+      const me = adoptServer(session.me, docs);
+      patch({ me, synced: docs, attempt: null });
+      // 완료를 풀려다 거절됐으면 그 사이 결산이 열린 것이다.
+      const opened = Object.entries(me.recaps).some(
+        ([year, recap]) => recap.done && session.me.recaps[year]?.done === false,
+      );
+      if (rejected) vault.notify(opened ? 'opened' : 'rejected');
       else if (unsent) vault.notify('adopted');
     }
     rejected = false;

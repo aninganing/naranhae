@@ -65,7 +65,7 @@ describe('결산과 목표', () => {
     a.act((r) => setAnswer(r, Y, 'q1', '몰래 고친 답'));
     a.account.relay.restore();
 
-    await until(() => a.state.notice === 'rejected');
+    await until(() => a.state.notice === 'opened');
     await until(() => isRecapOpen(room(a), Y) && theirRecap(a)?.answers.q1 === '민준 비밀');
     expect(recap(a).answers.q1).toBe('지우 비밀');
     await a.settled();

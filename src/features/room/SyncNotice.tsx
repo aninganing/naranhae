@@ -9,6 +9,7 @@ import { roomStore, useRoom } from './roomStore';
 
 const messages: Record<Notice, string> = {
   rejected: '방금 바꾼 내용을 저장하지 못해서 서버의 기록으로 되돌렸어요.',
+  opened: '그 사이 상대도 다 적어서 결산이 열렸어요. 이제 답을 고칠 수 없어요.',
   adopted: '다른 기기에서 고친 기록이 있어 그 기록으로 맞췄어요. 완료하지 않은 글은 남겨 뒀어요.',
   left: '다른 기기에서 이 방을 나갔어요.',
   notSaved: '폰에 저장하지 못했어요. 저장 공간을 확인해 주세요.',
