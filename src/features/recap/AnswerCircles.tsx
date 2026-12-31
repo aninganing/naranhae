@@ -19,6 +19,9 @@ import { TextButton } from '@/ui/TextButton';
 
 type Props = { room: Room; year: number };
 
+const rowsOf = <Item,>(items: Item[]): Item[][] =>
+  items.flatMap((_, index) => (index % 2 === 0 ? [items.slice(index, index + 2)] : []));
+
 /** 질문을 동그라미로 보여 준다. 적은 칸은 내 색, 빈칸은 점선이다. */
 export function AnswerCircles({ room, year }: Props) {
   const status = recapStatus(room, year);
@@ -42,31 +45,38 @@ export function AnswerCircles({ room, year }: Props) {
       </View>
 
       <View style={styles.circles}>
-        {questions.map(({ id, text }, index) => {
-          const answer = answers[id]?.trim();
-          return (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={`${text}, ${answer || '아직 안 적음'}`}
-              onPress={() => router.push(`/recap/${year}/${id}`)}
-              style={({ pressed }) => [
-                styles.circle,
-                index % 2 === 1 && styles.lowered,
-                answer ? { backgroundColor: personColors[room.me.role].bg } : styles.blank,
-                pressed && styles.pressed,
-              ]}>
-              <T variant="circleQuestion" numberOfLines={answer ? 2 : 3} style={styles.center}>
-                {text}
-              </T>
-              {answer && (
-                <T variant="circleAnswer" numberOfLines={3} style={styles.center}>
-                  {answer}
-                </T>
-              )}
-            </Pressable>
-          );
-        })}
+        {rowsOf(questions).map((row) => (
+          <View key={row[0].id} style={styles.row}>
+            {row.map(({ id, text }, column) => {
+              const answer = answers[id]?.trim();
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${text}, ${answer || '아직 안 적음'}`}
+                  onPress={() => router.push(`/recap/${year}/${id}`)}
+                  style={({ pressed }) => [
+                    styles.circle,
+                    column === 1 && styles.lowered,
+                    answer ? { backgroundColor: personColors[room.me.role].bg } : styles.blank,
+                    pressed && styles.pressed,
+                  ]}>
+                  <T
+                    variant="circleQuestion"
+                    numberOfLines={answer ? 2 : 3}
+                    style={styles.center}>
+                    {text}
+                  </T>
+                  {answer && (
+                    <T variant="circleAnswer" numberOfLines={3} style={styles.center}>
+                      {answer}
+                    </T>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
         {/* 반 칸 내린 마지막 동그라미가 아래 버튼을 덮지 않게 자리를 둔다. */}
         {questions.length % 2 === 0 && <View style={styles.tail} />}
       </View>
@@ -89,7 +99,10 @@ export function AnswerCircles({ room, year }: Props) {
 
 const styles = StyleSheet.create({
   box: { gap: 20, marginTop: 4 },
-  circles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  circles: { gap: 10 },
+  // 두 개씩 직접 묶는다. flexWrap과 aspectRatio를 함께 쓰면 웹은 괜찮지만 네이티브에서는 원이 납작해진다.
+  // box-none: 아랫줄이 윗줄에서 반 칸 내려온 원을 덮어 누르지 못하게 하는 것을 막는다.
+  row: { flexDirection: 'row', justifyContent: 'space-between', pointerEvents: 'box-none' },
   // 글이 길어도 원이 늘어나지 않게 minHeight를 0으로 두고 넘치는 글을 자른다.
   circle: {
     width: '48.5%',
@@ -106,5 +119,5 @@ const styles = StyleSheet.create({
   blank: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.dash },
   pressed: { opacity: 0.65 },
   center: { textAlign: 'center' },
-  tail: { width: '100%', aspectRatio: 4 },
+  tail: { width: '100%', aspectRatio: 4, pointerEvents: 'none' },
 });
