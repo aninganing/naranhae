@@ -8,7 +8,7 @@ import { roomStore } from './roomStore';
 /** 화면에 보여 줄 오류 문구. 성공하면 null */
 type Result = Promise<string | null>;
 
-const OFFLINE = '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+export const OFFLINE = '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
 
 const roomErrors = {
   notFound: '없는 코드예요. 받은 코드와 같은지 확인해 주세요.',
@@ -73,5 +73,16 @@ export async function leave(): Result {
   } catch (error) {
     console.warn('방에서 나가지 못함', error);
     return '나가지 못했어요. 서버의 글을 지우려면 인터넷이 필요해요.';
+  }
+}
+
+export async function restart(): Result {
+  if (!active) return OFFLINE;
+  try {
+    await active.restart(new Date());
+    return null;
+  } catch (error) {
+    console.warn('새 코드로 다시 시작하지 못함', error);
+    return '새 방을 만들지 못했어요. 지금 방은 그대로예요. 인터넷을 확인하고 다시 눌러 주세요.';
   }
 }

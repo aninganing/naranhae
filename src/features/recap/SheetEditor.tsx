@@ -16,6 +16,7 @@ import {
   type Room,
   type Side,
 } from '@/domain';
+import { RedoNote } from '@/features/room/RedoNote';
 import { roomStore } from '@/features/room/roomStore';
 import { randomCode } from '@/sync/rooms';
 import { colors, personColors } from '@/theme';
@@ -34,6 +35,9 @@ export function SheetEditor({ room, year }: Props) {
   const removed = removedQuestions(room, year);
   return (
     <View style={styles.box}>
+      <RedoNote kind="recaps" year={year}>
+        새 방으로 옮긴 결산이에요. 적은 답은 그대로 있어요. 질문지를 다시 확인해 주세요.
+      </RedoNote>
       <T color="soft">둘 다 확인하면 질문지가 정해지고, 그 뒤에는 바꿀 수 없어요.</T>
 
       <View>

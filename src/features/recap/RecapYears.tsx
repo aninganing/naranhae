@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { addableYears, addYear, yearsOf } from '@/domain';
+import { redoText } from '@/features/room/redoText';
 import { roomStore, useRoom } from '@/features/room/roomStore';
 import { YearCard } from '@/ui/YearCard';
 import { YearsHead } from '@/ui/YearsHead';
@@ -23,7 +24,7 @@ export function RecapYears() {
           <YearCard
             key={year}
             year={year}
-            status={recapStatusText(room, year)}
+            status={redoText(room, 'recaps', year) ?? recapStatusText(room, year)}
             onPress={() => router.push(`/recap/${year}`)}
           />
         ))}

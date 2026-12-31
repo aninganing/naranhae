@@ -4,3 +4,4 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@/sync/firebase');
+jest.mock('@/sync/google');

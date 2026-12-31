@@ -11,6 +11,7 @@ import {
   type Room,
   type Side,
 } from '@/domain';
+import { redoText } from '@/features/room/redoText';
 import { roomStore, useRoom } from '@/features/room/roomStore';
 import { personColors } from '@/theme';
 import { Ring } from '@/ui/Ring';
@@ -46,7 +47,7 @@ export function GoalsYears() {
           <YearCard
             key={year}
             year={year}
-            status={statusText(room, year)}
+            status={redoText(room, 'plans', year) ?? statusText(room, year)}
             onPress={() => router.push(`/goals/${year}`)}>
             {planStatus(room, year).kind === 'opened' && room.partner && (
               <View style={styles.rings}>

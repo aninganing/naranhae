@@ -10,7 +10,9 @@ function measure(): Area | null {
     top: view.offsetTop,
     height: view.height,
     // 주소창이 접히는 정도의 변화는 키보드로 보지 않는다.
-    keyboard: window.innerHeight - view.height > 120,
+    // 아이폰은 키보드가 열리면 innerHeight도 줄 수 있어 문서 높이와 함께 본다.
+    keyboard:
+      Math.max(window.innerHeight, document.documentElement.clientHeight) - view.height > 120,
   };
 }
 
