@@ -142,6 +142,6 @@ src/
 ## 끝내기 전에
 
 `npm run check`(타입 검사, 린트, 테스트. 규칙 테스트는 뺀다)를 통과해야 완료다. UI를 바꿨으면 실제 화면으로 확인하고(최종 기준은 아이폰 홈 화면 앱), 확인하지 못했으면 그렇다고 말한다.
-`firestore.rules`를 고쳤으면 `npm run test:rules`도 통과해야 한다.
+`firestore.rules`를 고쳤으면 `npm run test:rules`도, `src/sync`를 고쳤으면 `npm run test:sync`도 통과해야 한다.
 
-PR을 올리거나 추천하기 전에는 `pre-pr` 스킬을 실행한다. `npm run verify`(타입 검사, 린트, 테스트, 웹 빌드, 규칙 테스트)를 통과하지 못하면 PR을 추천하지 않는다. 빠뜨리면 `.claude/settings.json`의 훅이 막는다.
+PR을 올리거나 추천하기 전에는 `pre-pr` 스킬을 실행한다. `npm run verify`(타입 검사, 린트, 테스트, 웹 빌드, 규칙 테스트, 두 사람 공유 테스트)를 통과하지 못하면 PR을 추천하지 않는다. 빠뜨리면 `.claude/settings.json`의 훅이 막는다.
