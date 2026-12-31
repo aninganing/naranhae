@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { KeyboardAvoidingView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,11 +12,18 @@ import { useVisibleArea } from '@/ui/useVisibleArea';
 
 type Props = { room: Room; year: number; question: Question; onClose: () => void };
 
-/** 적는 즉시 저장한다. '입력'은 목록으로 돌아가는 버튼이다. */
+/** '입력'을 눌러야 저장한다. 누르지 않고 나가면 이번에 적은 글은 사라진다. */
 export function AnswerEditor({ room, year, question, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const area = useVisibleArea();
   const editable = recapStatus(room, year).kind === 'writing';
+  const saved = recapOf(room.me, year).answers[question.id] ?? '';
+  const [draft, setDraft] = useState(saved);
+
+  function submit() {
+    roomStore.update((now) => setAnswer(now, year, question.id, draft));
+    onClose();
+  }
 
   return (
     <KeyboardAvoidingView
@@ -36,13 +44,13 @@ export function AnswerEditor({ room, year, question, onClose }: Props) {
         maxLength={limits.answer}
         placeholder="여기에 적어 주세요"
         placeholderTextColor={colors.hint}
-        value={recapOf(room.me, year).answers[question.id] ?? ''}
-        onChangeText={(text) => roomStore.update((now) => setAnswer(now, year, question.id, text))}
+        value={editable ? draft : saved}
+        onChangeText={setDraft}
         style={styles.input}
       />
       <View style={{ paddingBottom: area?.keyboard ? 12 : insets.bottom + 12 }}>
         {editable ? (
-          <Button label="입력" onPress={onClose} />
+          <Button label="입력" onPress={submit} />
         ) : (
           <T color="soft">보낸 답이에요. 고치려면 목록에서 ‘조금 더 고칠래요’를 눌러 주세요.</T>
         )}

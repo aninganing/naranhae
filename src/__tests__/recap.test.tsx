@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { addQuestion, confirmSheet, setAnswer, type Room } from '@/domain';
@@ -103,16 +104,27 @@ describe('질문지', () => {
 });
 
 describe('답 쓰기', () => {
-  it('적는 즉시 저장하고, 입력을 누르면 목록으로 돌아온다', async () => {
+  it('입력을 누르면 저장하고 목록으로 돌아온다', async () => {
     await open(lockSheet(makeRoom(), Y));
     await press(/^올해의 맛집, 아직/);
     expect(screen).toHavePathname(`/recap/${Y}/q5`);
     await fireEvent.changeText(screen.getByLabelText('올해의 맛집 답'), '냉면집');
-    expect(roomStore.vault.get()!.me.recaps[Y]!.answers.q5).toBe('냉면집');
+    expect(roomStore.vault.get()!.me.recaps[Y]!.answers.q5).toBeUndefined();
     await press('입력');
+    expect(roomStore.vault.get()!.me.recaps[Y]!.answers.q5).toBe('냉면집');
     expect(screen).toHavePathname(`/recap/${Y}`);
     expect(button('올해의 맛집, 냉면집')).toBeOnTheScreen();
     expect(button('다 적었어요, 보내기')).toBeDisabled();
+  });
+
+  it('입력을 누르지 않고 나가면 전에 저장한 답이 그대로 남는다', async () => {
+    await open(asMe(lockSheet(makeRoom(), Y), (r) => setAnswer(r, Y, 'q5', '냉면집')));
+    await press('올해의 맛집, 냉면집');
+    await fireEvent.changeText(screen.getByLabelText('올해의 맛집 답'), '고치던 글');
+    await act(async () => router.back());
+    expect(screen).toHavePathname(`/recap/${Y}`);
+    await press('올해의 맛집, 냉면집');
+    expect(screen.getByLabelText('올해의 맛집 답')).toHaveProp('value', '냉면집');
   });
 
   it('다 적으면 보내고, 기다리는 동안 읽거나 다시 고칠 수 있다', async () => {
