@@ -1,7 +1,14 @@
 import { fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
-const open = (initialUrl = '/') => renderRouter('./src/app', { initialUrl });
+import { makeSession, saveSession } from './session';
+
+beforeEach(() => saveSession(makeSession()));
+
+async function open(initialUrl = '/') {
+  await renderRouter('./src/app', { initialUrl });
+  await screen.findByRole('tab', { name: '결산' });
+}
 const tab = (name: string) => screen.getByRole('tab', { name });
 
 it('앱을 켜면 결산 탭이 열린다', async () => {

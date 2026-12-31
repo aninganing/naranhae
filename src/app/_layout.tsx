@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useRoomSync } from '@/features/room/useRoomSync';
 import { fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -14,8 +15,9 @@ export default function RootLayout() {
     [fonts.semiBold]: require('@/assets/fonts/Pretendard-SemiBold.otf'),
     [fonts.bold]: require('@/assets/fonts/Pretendard-Bold.otf'),
   });
+  const roomReady = useRoomSync();
   // 글꼴을 못 불러와도 기본 글꼴로 앱을 연다.
-  const ready = loaded || error !== null;
+  const ready = (loaded || error !== null) && roomReady;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
