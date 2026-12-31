@@ -52,7 +52,9 @@ export async function lockedCouple() {
   const { a, b } = phones;
   a.act((r) => confirmSheet(r, Y));
   b.act((r) => confirmSheet(r, Y));
-  await until(() => theirRecap(a)?.sheetSig !== '' && theirRecap(b)?.sheetSig !== '');
+  // 동시에 확인하면 에뮬레이터가 잠금을 푸느라 10초 가까이 걸릴 때가 있다.
+  const locked = () => theirRecap(a)?.sheetSig !== '' && theirRecap(b)?.sheetSig !== '';
+  await until(locked, 25_000);
   await Promise.all([a.settled(), b.settled()]);
   return phones;
 }
